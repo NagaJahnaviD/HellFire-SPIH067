@@ -8,6 +8,7 @@ from flask_cors import CORS
 from aggregator import aggregate_signals
 from analyzers import check_baseline_deviation, text_signals, url_signals
 from explainer import generate_explanation
+from virustotal_sim import check_threat_intel
 
 app = Flask(__name__)
 CORS(app)
@@ -35,6 +36,8 @@ def scan():
 
     signals = url_signals(content) if scan_type == "url" else text_signals(content)
     signals.extend(check_baseline_deviation(content, user))
+    threat_intel = check_threat_intel(content)
+    signals.append(threat_intel)
     result = aggregate_signals(signals)
     result.update({
         "type": scan_type,
@@ -42,6 +45,7 @@ def scan():
         "user": user,
         "explanation": generate_explanation(result["signals"], result["verdict"]),
         "action": {"Safe": "none", "Suspicious": "warn", "Dangerous": "quarantine"}[result["verdict"]],
+        "threat_intel": threat_intel,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     })
     scans.insert(0, result)

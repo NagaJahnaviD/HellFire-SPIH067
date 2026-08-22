@@ -39,7 +39,15 @@ type ScanResult = {
   explanation: string;
   signals: Array<{ rule_id: string; evidence: string }>;
   action: 'none' | 'warn' | 'quarantine';
+  threat_intel: {
+    triggered: boolean;
+    evidence: string;
+    detectionCount: number | null;
+    source: string;
+  };
 };
+
+type ActionStatus = 'pending' | 'confirmed' | 'undone';
 
 type IconType = typeof ShieldCheck;
 
@@ -111,6 +119,7 @@ function Home() {
   const [scanUser, setScanUser] = useState<'userA' | 'userB'>('userA');
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [scanLoading, setScanLoading] = useState(false);
+  const [actionStatus, setActionStatus] = useState<ActionStatus>('pending');
 
   const feedback = (message: string) => {
     setNotice(message);
@@ -132,7 +141,9 @@ function Home() {
         body: JSON.stringify({ type: 'text', content: scanContent, user: scanUser }),
       });
       if (!response.ok) throw new Error('Scan request failed');
-      setScanResult(await response.json() as ScanResult);
+      const nextResult = await response.json() as ScanResult;
+      setActionStatus('pending');
+      setScanResult(nextResult);
     } catch {
       feedback('ShieldSense could not reach the scan service. Is the backend running?');
     } finally {
@@ -201,9 +212,19 @@ function Home() {
     if (resultPanel && scanResult) {
       const tone = scanResult.verdict === 'Dangerous' ? 'text-[#f28b82]' : scanResult.verdict === 'Suspicious' ? 'text-[#f2c575]' : 'text-[#59e0c6]';
       const signalRows = scanResult.signals.map((signal) => `<div class="flex gap-3"><span class="mt-0.5 shrink-0 text-[#59e0c6]">✓</span><p class="text-xs leading-5 text-[#dce9e4]">${signal.evidence}</p></div>`).join('');
-      resultPanel.innerHTML = `<div class="flex items-center justify-between"><p class="eyebrow text-[#849a9f]">Latest result</p><span class="rounded-full border border-[#9bded0] bg-[#e8f7f3] px-2.5 py-1 font-mono-ui text-[10px] text-[#187969]">${scanResult.action}</span></div><div class="mt-7 flex items-end justify-between"><div><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#849a9f]">Assessment</p><h3 class="mt-2 text-3xl font-semibold tracking-[-.06em] ${tone}">${scanResult.verdict}</h3></div><div class="text-right"><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#849a9f]">Confidence</p><p class="mt-1 text-2xl font-semibold text-[#59e0c6]">${scanResult.score}<span class="text-sm text-[#849a9f]"> / 100</span></p></div></div><div class="mt-7 h-1.5 overflow-hidden rounded-full bg-[#304850]"><div class="h-full rounded-full bg-[#f2b85e]" style="width:${scanResult.score}%"></div></div><p class="mt-6 text-xs leading-5 text-[#9db0af]">${scanResult.explanation}</p><div class="mt-5 space-y-4">${signalRows || '<p class="text-xs text-[#9db0af]">No risk signals were triggered.</p>'}</div>`;
+      const intel = scanResult.threat_intel;
+      const intelSummary = intel.triggered ? `⚠ Flagged by ${intel.detectionCount}/70 vendors` : intel.detectionCount === 0 ? '✓ Clean — 0/70 vendors flagged' : 'No prior data available';
+      const intelTone = intel.triggered ? 'text-[#f28b82]' : intel.detectionCount === 0 ? 'text-[#59e0c6]' : 'text-[#dce9e4]';
+      const actionCard = scanResult.verdict === 'Safe'
+        ? '<div class="mt-3 rounded-xl border border-[#3b5b60] bg-[#213740] p-4"><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#849a9f]">Recommended action</p><p class="mt-2 text-xs font-semibold text-[#59e0c6]">No action needed</p></div>'
+        : scanResult.verdict === 'Suspicious'
+          ? `<div class="mt-3 rounded-xl border border-[#654f2d] bg-[#2d2a22] p-4"><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#f2c575]">Recommended action</p>${actionStatus === 'confirmed' ? '<p class="mt-2 text-xs font-semibold text-[#f2c575]">✓ Quarantined — confirmed by user</p>' : '<p class="mt-2 text-xs leading-5 text-[#dce9e4]">This item is suspicious. Review the details above before confirming quarantine.</p><button type="button" data-action-confirm class="mt-3 rounded-full bg-[#f2c575] px-4 py-2 text-xs font-semibold text-[#172733] transition-colors hover:bg-[#f8d68f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f2c575]">Confirm Quarantine</button>'}</div>`
+          : `<div class="mt-3 rounded-xl border border-[#7a403d] bg-[#342526] p-4"><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#f28b82]">Recommended action</p>${actionStatus === 'undone' ? '<p class="mt-2 text-xs font-semibold text-[#f2c575]">Action undone — item restored</p>' : '<div class="mt-2 flex flex-wrap items-center justify-between gap-3"><p class="text-xs font-semibold text-[#f28b82]">Quarantined automatically due to high risk</p><button type="button" data-action-undo class="rounded-full border border-[#e9aaa3] px-4 py-2 text-xs font-semibold text-[#f6f1e7] transition-colors hover:bg-[#4a3031] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28b82]">Undo</button></div>'}</div>`;
+      resultPanel.innerHTML = `<div class="flex items-center justify-between"><p class="eyebrow text-[#849a9f]">Latest result</p><span class="rounded-full border border-[#9bded0] bg-[#e8f7f3] px-2.5 py-1 font-mono-ui text-[10px] text-[#187969]">${scanResult.action}</span></div><div class="mt-7 flex items-end justify-between"><div><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#849a9f]">Assessment</p><h3 class="mt-2 text-3xl font-semibold tracking-[-.06em] ${tone}">${scanResult.verdict}</h3></div><div class="text-right"><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#849a9f]">Confidence</p><p class="mt-1 text-2xl font-semibold text-[#59e0c6]">${scanResult.score}<span class="text-sm text-[#849a9f]"> / 100</span></p></div></div><div class="mt-7 h-1.5 overflow-hidden rounded-full bg-[#304850]"><div class="h-full rounded-full bg-[#f2b85e]" style="width:${scanResult.score}%"></div></div><p class="mt-6 text-xs leading-5 text-[#9db0af]">${scanResult.explanation}</p><div class="mt-5 rounded-xl border border-[#3b5b60] bg-[#213740] p-4"><p class="font-mono-ui text-[10px] uppercase tracking-[.13em] text-[#849a9f]">Threat Intelligence Scan</p><p class="mt-2 text-xs font-semibold ${intelTone}">${intelSummary}</p><p class="mt-1 text-xs leading-5 text-[#9db0af]">${intel.evidence}</p><p class="mt-2 font-mono-ui text-[10px] text-[#849a9f]">${intel.source}</p></div>${actionCard}<div class="mt-5 space-y-4">${signalRows || '<p class="text-xs text-[#9db0af]">No risk signals were triggered.</p>'}</div>`;
+      resultPanel.querySelector<HTMLButtonElement>('[data-action-confirm]')?.addEventListener('click', () => setActionStatus('confirmed'));
+      resultPanel.querySelector<HTMLButtonElement>('[data-action-undo]')?.addEventListener('click', () => setActionStatus('undone'));
     }
-  }, [scanContent, scanLoading, scanResult, scanUser]);
+  }, [actionStatus, scanContent, scanLoading, scanResult, scanUser]);
 
   return (
     <main id="top" className="min-h-[100dvh] overflow-hidden bg-[#f6f1e7] text-[#172733]">

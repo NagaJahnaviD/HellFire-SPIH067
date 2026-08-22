@@ -7,16 +7,50 @@ from urllib.parse import urlparse
 
 
 BRAND_DOMAINS = [
-    "paypal.com", "microsoft.com", "google.com", "amazon.com", "apple.com",
-    "netflix.com", "chase.com", "bankofamerica.com", "facebook.com",
-    "instagram.com", "linkedin.com", "dropbox.com", "docusign.com",
-    "wellsfargo.com", "americanexpress.com",
+    # Payment / Finance
+    "paypal.com", "chase.com", "bankofamerica.com", "wellsfargo.com",
+    "americanexpress.com", "citibank.com", "hsbc.com", "stripe.com",
+    "venmo.com", "cashapp.com", "coinbase.com", "revolut.com",
+
+    # Tech / Cloud
+    "microsoft.com", "google.com", "apple.com", "amazon.com",
+    "dropbox.com", "docusign.com", "adobe.com", "salesforce.com",
+    "zoom.us", "slack.com", "notion.so", "github.com",
+
+    # Social / Communication
+    "facebook.com", "instagram.com", "linkedin.com", "twitter.com",
+    "whatsapp.com", "telegram.org", "snapchat.com", "tiktok.com",
+
+    # Retail / Delivery
+    "netflix.com", "walmart.com", "target.com", "ebay.com",
+    "fedex.com", "ups.com", "dhl.com", "usps.com",
+
+    # Indian services (useful if your demo/jury is India-based)
+    "irctc.co.in", "sbi.co.in", "hdfcbank.com", "icicibank.com",
+    "paytm.com", "phonepe.com", "flipkart.com", "swiggy.com", "zomato.com",
 ]
-SUSPICIOUS_TLDS = {"zip", "top", "xyz", "click", "work", "info"}
-URL_SHORTENERS = {"bit.ly", "tinyurl.com", "goo.gl", "t.co", "ow.ly"}
+
+SUSPICIOUS_TLDS = {
+    "zip", "top", "xyz", "click", "work", "info",
+    "loan", "gq", "tk", "cf", "ml", "ga",       # commonly free/abused TLDs
+    "biz", "cam", "surf", "cyou", "monster", "rest",
+}
+
+URL_SHORTENERS = {
+    "bit.ly", "tinyurl.com", "goo.gl", "t.co", "ow.ly",
+    "is.gd", "buff.ly", "rebrand.ly", "cutt.ly", "shorturl.at",
+    "tiny.cc", "s.id", "lnkd.in",
+}
+
 KNOWN_SENDERS = {
-    "userA": ["billing@vendor.com", "support@realpartner.com", "notifications@github.com"],
-    "userB": [],
+    "userA": [
+        "billing@vendor.com",
+        "support@realpartner.com",
+        "notifications@github.com",
+        "hr@mycompany.com",
+        "no-reply@zoom.us",
+    ],
+    "userB": [],  # new/cold-start user, intentionally empty for the baseline demo
 }
 
 
