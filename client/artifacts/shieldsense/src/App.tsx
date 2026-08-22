@@ -145,6 +145,37 @@ function Home() {
     const submitButton = preview?.querySelector<HTMLButtonElement>('[data-testid="button-preview-submit"]');
     if (!preview || !submitButton) return;
 
+    const investigation = Array.from(preview.querySelectorAll<HTMLDivElement>('div')).find((element) => element.className.includes('rounded-[24px] border border-[#cad5d0]'));
+    const exit = () => {
+      investigation?.classList.remove('shieldsense-investigation-fullscreen');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+    const expand = () => {
+      investigation?.classList.add('shieldsense-investigation-fullscreen');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    };
+    if (!document.getElementById('shieldsense-investigation-styles')) {
+      const styles = document.createElement('style');
+      styles.id = 'shieldsense-investigation-styles';
+      styles.textContent = '.shieldsense-investigation-fullscreen{position:fixed!important;inset:0!important;z-index:80!important;width:100vw!important;max-width:none!important;height:100dvh!important;overflow-y:auto!important;border-radius:0!important;padding:clamp(.5rem,2vw,1.5rem)!important;background:#eef4ef!important}.shieldsense-investigation-exit{display:none;position:fixed;top:1rem;right:1rem;z-index:81;border:1px solid #3b5b60;border-radius:9999px;background:#172733;padding:.65rem 1rem;color:#f6f1e7;font:600 .75rem Space Grotesk,sans-serif;cursor:pointer}.shieldsense-investigation-fullscreen .shieldsense-investigation-exit{display:block}.shieldsense-investigation-exit:hover{background:#25404d}';
+      document.head.append(styles);
+    }
+    if (investigation && !investigation.querySelector('[data-investigation-exit]')) {
+      const exitButton = document.createElement('button');
+      exitButton.type = 'button';
+      exitButton.dataset.investigationExit = 'true';
+      exitButton.className = 'shieldsense-investigation-exit';
+      exitButton.textContent = 'Exit investigation';
+      exitButton.addEventListener('click', exit);
+      investigation.append(exitButton);
+    }
+    if (!document.body.dataset.investigationEscape) {
+      document.body.dataset.investigationEscape = 'true';
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') exit(); });
+    }
+
     let controls = preview.querySelector<HTMLDivElement>('[data-live-scan-controls]');
     if (!controls) {
       controls = document.createElement('div');
@@ -155,6 +186,7 @@ function Home() {
       const input = controls.querySelector<HTMLInputElement>('input')!;
       const select = controls.querySelector<HTMLSelectElement>('select')!;
       input.addEventListener('input', () => setScanContent(input.value));
+      input.addEventListener('focus', expand);
       select.addEventListener('change', () => setScanUser(select.value as 'userA' | 'userB'));
     }
     const input = controls.querySelector<HTMLInputElement>('input')!;
@@ -163,7 +195,7 @@ function Home() {
     select.value = scanUser;
     submitButton.disabled = scanLoading;
     submitButton.textContent = scanLoading ? 'Checking…' : 'Run a demo check →';
-    submitButton.onclick = (event) => { event.stopPropagation(); void runDemoCheck(); };
+    submitButton.onclick = (event) => { event.stopPropagation(); expand(); void runDemoCheck(); };
 
     const resultPanel = Array.from(preview.querySelectorAll<HTMLDivElement>('div')).find((element) => element.className.includes('bg-[#172733] p-5 text-[#f6f1e7]'));
     if (resultPanel && scanResult) {
