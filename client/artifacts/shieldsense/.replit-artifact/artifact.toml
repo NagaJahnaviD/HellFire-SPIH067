@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "ShieldSense"
+description = "A polished landing page for ShieldSense, an AI-powered cybersecurity service that investigates links, files, and emails for phishing and malware risks."
+version = "1.0.0"
+id = "artifacts/shieldsense"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24839
+
+[services.development]
+run = "pnpm --filter @workspace/shieldsense run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/shieldsense", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/shieldsense/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24839"
+BASE_PATH = "/"

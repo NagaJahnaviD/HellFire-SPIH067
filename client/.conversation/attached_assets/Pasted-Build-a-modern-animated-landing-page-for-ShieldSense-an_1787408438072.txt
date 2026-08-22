@@ -1,0 +1,95 @@
+Build a modern, animated landing page for ShieldSense — an AI-powered cybersecurity web app that scans links, files, and emails to detect phishing and malware using ML, threat intelligence APIs, and personalized risk analysis.
+
+Theme & Style:
+Use a dark, tech-forward cybersecurity aesthetic — deep navy/charcoal background (
+#0A0E17 or similar) with electric blue and teal accent colors (
+#00D4FF, 
+#0F6E56), subtle gradient glows, and a clean sans-serif font (Inter or Space Grotesk). Add smooth scroll animations, fade-ins on scroll, hover effects on cards, and subtle micro-interactions throughout. Keep it professional but futuristic — think "AI security guard," not generic SaaS.
+
+1. Header/Navbar (sticky, dashboard-style)
+
+Logo "ShieldSense" (with a shield icon) on the left
+Nav links: Features, Pricing, How It Works, Reviews, FAQ
+Right side: "Log In" (ghost button) + "Get Started" (filled gradient button)
+Transparent background that becomes solid on scroll
+
+2. Hero Section (first slide)
+
+Bold headline (2-3 lines): something catchy like "Stop guessing if it's safe. Let AI investigate." with a subheading: "ShieldSense scans links, files, and emails in seconds — catching threats signature-based tools miss, and explaining exactly why in plain language."
+Two CTA buttons: "Start Scanning Free" (primary, gradient) and "Book a Free Trial" (secondary, outlined)
+Right side or background: an animated visual — e.g. a glowing shield icon, or a mock scan animation (scanning lines/pulse effect) showing a URL being analyzed
+Add subtle floating particles or a gradient mesh background animation
+
+3. Key Features Section
+
+Section heading: "How ShieldSense protects you"
+6 interactive flex cards (hover lift + glow effect), each with an icon, title, and 2-3 line description:
+ML Threat Detection — Catches novel, zero-day phishing and malware attacks using trained machine learning models
+Real-Time Threat Intelligence — Cross-verifies against VirusTotal and Google Safe Browsing's global threat databases
+Personal Baseline Analysis — Learns your normal contacts and flags anything that deviates from your usual patterns
+Plain-Language Explanations — No cryptic red flags — understand exactly why something is risky
+Confidence-Gated Actions — Warn, quarantine, or block — always with your confirmation before anything drastic happens
+Scan History & Insights — Track every scan, verdict, and lesson learned over time
+Cards should be in a responsive grid (3 columns desktop, 1 column mobile), with icons using a consistent line-icon style
+
+4. Pricing Section
+
+Section heading: "Simple, transparent pricing"
+3 pricing tiers in cards (Free, Pro, Enterprise), with a toggle for Monthly/Annual billing
+Free: basic scans, limited history
+Pro: unlimited scans, personalized baseline, priority support
+Enterprise: team-wide baseline, API access, dedicated support
+Highlight the "Pro" tier as "Most Popular" with a colored border/badge
+Each card has a CTA button
+
+5. Product Glimpse / Prototype Preview
+
+Section heading: "See it in action"
+A large mockup/screenshot area (placeholder image or embedded browser-frame mockup) showing the actual scan dashboard UI — input screen, risk score gauge, explanation panel
+Add a subtle "browser window" frame around the screenshot for realism
+Optional: a short looping GIF/video placeholder showing the scan flow
+
+6. Trusted Partners / Brand Logos
+
+Section heading: "Trusted by teams who take security seriously"
+A horizontal auto-scrolling logo carousel (placeholder logos, grayscale, colored on hover)
+
+7. Reviews/Testimonials
+
+Section heading: "What our users say"
+3-4 testimonial cards with avatar, name, role/company, star rating, and a short quote about catching a phishing attempt or trusting the explanations
+Cards in a carousel or grid with subtle hover animation
+
+8. Stats/Numbers Section
+
+A row of 4 animated counters (count-up on scroll):
+"10,000+ threats detected"
+"99.2% detection accuracy"
+"50,000+ scans performed"
+"< 3 seconds average scan time"
+Bold large numbers with small labels underneath, on a contrasting background band
+
+9. Second CTA Section (before footer)
+
+Similar to hero but shorter: "Ready to scan smarter?" with the same two buttons ("Start Scanning Free" / "Book a Free Trial")
+Gradient background band to visually separate it from the rest of the page
+
+10. FAQ Section
+
+Section heading: "Frequently asked questions"
+6-8 accordion-style FAQ cards (expand/collapse on click, smooth height animation)
+Sample questions: "How does ShieldSense detect new threats?", "Is my data safe?", "What happens when something is flagged?", "Do you store my scanned files?", "Can I use this for my team?"
+
+11. Footer
+
+4 columns: Logo + tagline, Product links (Features, Pricing, FAQ), Company links (About, Contact, Blog), Legal links (Privacy, Terms)
+Social media icons
+Bottom bar: "© 2026 ShieldSense. All rights reserved."
+
+Technical requirements:
+
+Fully responsive (mobile, tablet, desktop)
+Smooth scroll-triggered animations (fade/slide-in) using framer-motion or CSS animations
+Consistent color theme and spacing throughout
+Accessible (proper contrast, alt text, keyboard navigation)
+Fast-loading, clean component structure
